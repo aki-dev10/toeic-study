@@ -1,12 +1,12 @@
 // Part 2（応答問題）アプリ。教材: 『TOEIC L&R テスト Part 2 応答問題 でる200問』
 // 学習記録は Part 5 と同じ attempts / qstate / exams（qid = "p2-<通し番号>"）に保存するので、端末間同期もそのまま効く
-import { $, $$, esc, api, store, saveLocal, toast, fmtSec, pct, shuffle, tokenize, fmtDate } from './util.js?v=d3a346ff49';
-import { STATIC, fetchDec, resolveUrl, hydrateImages } from './static.js?v=d3a346ff49';
-import { stop as stopSpeech } from './audio.js?v=d3a346ff49';
-import { markRegistered } from './words.js?v=d3a346ff49';
-import { trendCard, bindTrend } from './trend.js?v=d3a346ff49';
-import { P34_TOTAL } from './part34.js?v=d3a346ff49';
-import { P7_TOTAL } from './part7.js?v=d3a346ff49';
+import { $, $$, esc, api, store, saveLocal, toast, fmtSec, pct, shuffle, tokenize, fmtDate } from './util.js?v=318ba8532a';
+import { STATIC, fetchDec, resolveUrl, hydrateImages } from './static.js?v=318ba8532a';
+import { stop as stopSpeech } from './audio.js?v=318ba8532a';
+import { markRegistered } from './words.js?v=318ba8532a';
+import { trendCard, bindTrend } from './trend.js?v=318ba8532a';
+import { P34_TOTAL } from './part34.js?v=318ba8532a';
+import { P7_TOTAL } from './part7.js?v=318ba8532a';
 
 const L3 = ['A', 'B', 'C'];
 const TYPES = ['WH疑問文', 'Yes/No疑問文', '平叙文', '否定・付加疑問文', '提案・依頼・勧誘・申し出', '選択疑問文'];
@@ -100,6 +100,8 @@ async function playQ(q, from = 0, to = null) {
     player.q = q.id;
   }
   player.a.playbackRate = store.local.p2rate || 1;
+  // 頭出し時は冒頭の「No.○」読み上げを飛ばし、問いの直前から再生
+  if (!from) from = Math.max(0, (q.seg?.q?.[0] || 0) - 0.2);
   player.a.currentTime = from;
   player.stopAt = to;
   try { await player.a.play(); } catch (e) { /* 自動再生が許可されていない端末ではボタンで再生 */ }
