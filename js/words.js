@@ -1,6 +1,6 @@
 // 単語登録ポップアップ・単語帳・単語復習
-import { $, $$, esc, api, store, reloadWords, wordKey, toast, fmtDate, shuffle, tokenize, questionLabel, BLANK_RE } from './util.js?v=318ba8532a';
-import { speak, stop } from './audio.js?v=318ba8532a';
+import { $, $$, esc, api, store, reloadWords, wordKey, toast, fmtDate, shuffle, tokenize, questionLabel, BLANK_RE } from './util.js?v=7e8e5fb20f';
+import { speak, stop } from './audio.js?v=7e8e5fb20f';
 
 const LEVELS = ['新規', '学習中', '定着中', '定着', 'ほぼ習得', '習得済み'];
 

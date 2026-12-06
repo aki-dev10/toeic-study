@@ -1,12 +1,12 @@
 // Part 2（応答問題）アプリ。教材: 『TOEIC L&R テスト Part 2 応答問題 でる200問』
 // 学習記録は Part 5 と同じ attempts / qstate / exams（qid = "p2-<通し番号>"）に保存するので、端末間同期もそのまま効く
-import { $, $$, esc, api, store, saveLocal, toast, fmtSec, pct, shuffle, tokenize, fmtDate } from './util.js?v=318ba8532a';
-import { STATIC, fetchDec, resolveUrl, hydrateImages } from './static.js?v=318ba8532a';
-import { stop as stopSpeech } from './audio.js?v=318ba8532a';
-import { markRegistered } from './words.js?v=318ba8532a';
-import { trendCard, bindTrend } from './trend.js?v=318ba8532a';
-import { P34_TOTAL } from './part34.js?v=318ba8532a';
-import { P7_TOTAL } from './part7.js?v=318ba8532a';
+import { $, $$, esc, api, store, saveLocal, toast, fmtSec, pct, shuffle, tokenize, fmtDate } from './util.js?v=7e8e5fb20f';
+import { STATIC, fetchDec, resolveUrl, hydrateImages } from './static.js?v=7e8e5fb20f';
+import { stop as stopSpeech } from './audio.js?v=7e8e5fb20f';
+import { markRegistered } from './words.js?v=7e8e5fb20f';
+import { trendCard, bindTrend } from './trend.js?v=7e8e5fb20f';
+import { P34_TOTAL } from './part34.js?v=7e8e5fb20f';
+import { P7_TOTAL } from './part7.js?v=7e8e5fb20f';
 
 const L3 = ['A', 'B', 'C'];
 const TYPES = ['WH疑問文', 'Yes/No疑問文', '平叙文', '否定・付加疑問文', '提案・依頼・勧誘・申し出', '選択疑問文'];
@@ -105,6 +105,13 @@ async function playQ(q, from = 0, to = null) {
   player.a.currentTime = from;
   player.stopAt = to;
   try { await player.a.play(); } catch (e) { /* 自動再生が許可されていない端末ではボタンで再生 */ }
+}
+// ←/→ で3秒戻る/進む（停止中なら位置だけ動かす。未読込ならその位置から再生）
+function seek(q, d) {
+  if (!player.a || player.q !== q.id) return playQ(q);
+  const a = player.a, dur = a.duration || 0;
+  a.currentTime = Math.max(0, Math.min(dur ? dur - 0.05 : Infinity, a.currentTime + d));
+  player.onTime?.(a.currentTime, a.duration);
 }
 function pauseQ() { if (player.a) { player.a.pause(); player.stopAt = null; } }
 const playingQ = () => player.a && !player.a.paused;
@@ -224,7 +231,7 @@ function practice(root, params) {
       <label>出題数<input name="count" type="number" min="0" value="${esc(f.count)}" placeholder="0=すべて"></label>
     </div>
     <div class="row gap"><button class="btn primary" type="submit">開始</button><span class="muted small" id="cnt"></span></div></form>
-    <div class="card small muted">操作: <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>（または <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd>）解答 ・ <kbd>Space</kbd> 再生/停止 ・ <kbd>S</kbd>（または <kbd>R</kbd>）最初から ・ <kbd>Enter</kbd> 次へ ・ <kbd>←</kbd> 前 ・ <kbd>T</kbd> スクリプト表示 ・ 英単語クリックで辞書と単語帳登録</div>`;
+    <div class="card small muted">操作: <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>（または <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd>）解答 ・ <kbd>Space</kbd> 再生/停止 ・ <kbd>S</kbd>（または <kbd>R</kbd>）最初から ・ <kbd>←</kbd><kbd>→</kbd> 3秒戻る/進む ・ <kbd>Enter</kbd>（または <kbd>Shift</kbd>+<kbd>→</kbd>）次へ ・ <kbd>Shift</kbd>+<kbd>←</kbd> 前 ・ <kbd>T</kbd> スクリプト表示 ・ 英単語クリックで辞書と単語帳登録</div>`;
   const form = $('#pf', root);
   const read = () => Object.fromEntries($$('select, input', form).map((e) => [e.name, e.value]));
   const upd = () => { $('#cnt', root).textContent = `該当 ${filter({ ...read(), count: 0 }).length} 問`; };
@@ -348,8 +355,8 @@ function renderQ(root, s, opt = {}) {
     else if (k === 't' && !answered) $('#scr', root)?.click();
     else if (k === 'b' && answered) bookmark(q, root);
     else if (e.key === 'Enter' && !opt.single) { e.preventDefault(); go(1); }
-    else if (e.key === 'ArrowRight' && !opt.single) go(1);
-    else if (e.key === 'ArrowLeft' && !opt.single) go(-1);
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.shiftKey) { if (!opt.single) go(e.key === 'ArrowRight' ? 1 : -1); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); seek(q, e.key === 'ArrowRight' ? 3 : -3); }
   };
 }
 
