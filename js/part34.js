@@ -1,12 +1,12 @@
 // Part 3・4（会話問題・説明文問題）アプリ。教材: 『解きまくれ！リスニングドリル TOEIC L&R TEST PART 3&4』（TEST 1〜8）
 // 1 セット = 音声 1 本（会話・トーク）＋設問 3 問。学習記録は共通の attempts / qstate / exams に
 // qid = "p3-<TEST>-<設問番号3桁>" / "p4-…"、模試の id = "p34…" で保存（端末間同期もそのまま）
-import { $, $$, esc, api, store, saveLocal, toast, fmtSec, pct, shuffle, tokenize, fmtDate } from './util.js?v=7e8e5fb20f';
-import { STATIC, fetchDec, resolveUrl, hydrateImages } from './static.js?v=7e8e5fb20f';
-import { stop as stopSpeech } from './audio.js?v=7e8e5fb20f';
-import { markRegistered } from './words.js?v=7e8e5fb20f';
-import { trendCard, bindTrend } from './trend.js?v=7e8e5fb20f';
-import { partSwitcher } from './part2.js?v=7e8e5fb20f';
+import { $, $$, esc, api, store, saveLocal, toast, fmtSec, pct, shuffle, tokenize, fmtDate } from './util.js?v=995e0123c1';
+import { STATIC, fetchDec, resolveUrl, hydrateImages } from './static.js?v=995e0123c1';
+import { stop as stopSpeech } from './audio.js?v=995e0123c1';
+import { markRegistered } from './words.js?v=995e0123c1';
+import { trendCard, bindTrend } from './trend.js?v=995e0123c1';
+import { partSwitcher } from './part2.js?v=995e0123c1';
 
 const L4 = ['A', 'B', 'C', 'D'];
 export const P34_TOTAL = 552;

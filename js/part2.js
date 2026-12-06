@@ -1,12 +1,12 @@
 // Part 2（応答問題）アプリ。教材: 『TOEIC L&R テスト Part 2 応答問題 でる200問』
 // 学習記録は Part 5 と同じ attempts / qstate / exams（qid = "p2-<通し番号>"）に保存するので、端末間同期もそのまま効く
-import { $, $$, esc, api, store, saveLocal, toast, fmtSec, pct, shuffle, tokenize, fmtDate } from './util.js?v=7e8e5fb20f';
-import { STATIC, fetchDec, resolveUrl, hydrateImages } from './static.js?v=7e8e5fb20f';
-import { stop as stopSpeech } from './audio.js?v=7e8e5fb20f';
-import { markRegistered } from './words.js?v=7e8e5fb20f';
-import { trendCard, bindTrend } from './trend.js?v=7e8e5fb20f';
-import { P34_TOTAL } from './part34.js?v=7e8e5fb20f';
-import { P7_TOTAL } from './part7.js?v=7e8e5fb20f';
+import { $, $$, esc, api, store, saveLocal, toast, fmtSec, pct, shuffle, tokenize, fmtDate } from './util.js?v=995e0123c1';
+import { STATIC, fetchDec, resolveUrl, hydrateImages } from './static.js?v=995e0123c1';
+import { stop as stopSpeech } from './audio.js?v=995e0123c1';
+import { markRegistered } from './words.js?v=995e0123c1';
+import { trendCard, bindTrend } from './trend.js?v=995e0123c1';
+import { P34_TOTAL } from './part34.js?v=995e0123c1';
+import { P7_TOTAL } from './part7.js?v=995e0123c1';
 
 const L3 = ['A', 'B', 'C'];
 const TYPES = ['WH疑問文', 'Yes/No疑問文', '平叙文', '否定・付加疑問文', '提案・依頼・勧誘・申し出', '選択疑問文'];
@@ -101,7 +101,7 @@ async function playQ(q, from = 0, to = null) {
   }
   player.a.playbackRate = store.local.p2rate || 1;
   // 頭出し時は冒頭の「No.○」読み上げを飛ばし、問いの直前から再生
-  if (!from) from = Math.max(0, (q.seg?.q?.[0] || 0) - 0.2);
+  if (!from) from = Math.max(0, (q.qstart ?? q.seg?.q?.[0] ?? 0) - 0.15); // qstart: tools/part2_qstart.py
   player.a.currentTime = from;
   player.stopAt = to;
   try { await player.a.play(); } catch (e) { /* 自動再生が許可されていない端末ではボタンで再生 */ }
@@ -371,7 +371,8 @@ async function bookmark(q, root) {
 function explainHtml(q, res) {
   const view = res.view;
   const ok = res.correct;
-  const seg = q.seg || {};
+  const seg = { ...(q.seg || {}) };
+  if (seg.q && q.qstart != null) seg.q = [Math.max(0, q.qstart - 0.15).toFixed(2), seg.q[1]];
   const segBtn = (k, label) => (seg[k] ? `<button class="icon-btn" data-seg="${seg[k][0]},${seg[k][1]}" title="${label}を再生">🔊</button>` : '');
   return `
     <section class="card p2-explain">
